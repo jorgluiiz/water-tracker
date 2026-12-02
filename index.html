@@ -65,10 +65,56 @@ body.notion-embed{padding:8px 8px 10px;min-height:0}
 .notion-embed .card:has(.stats) .bottomrow{display:none}
 @media(max-width:360px){.notion-embed .progress-ring{width:146px;height:146px}.notion-embed .progress-ring .bottle-unit{width:41px;flex-basis:41px}.notion-embed .stat small{font-size:8px}}
 
+
+/* Navegação em abas compactas, no estilo de abas do navegador */
+.page-tabs{display:flex;align-items:end;gap:5px;margin:0 2px 8px;border-bottom:1px solid var(--line);padding-left:5px}
+.page-tab{border:1px solid transparent;border-bottom:0;background:transparent;color:var(--muted);padding:7px 13px 8px;border-radius:10px 10px 0 0;font:700 12px system-ui;cursor:pointer;white-space:nowrap}
+.page-tab.active{background:var(--panel);color:var(--text);border-color:var(--line);position:relative}
+.page-tab.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--panel)}
+.page-panel{display:block}
+.page-panel.hidden{display:none!important}
+body.notion-embed{background:transparent!important;background-image:none!important;padding:3px 5px 5px;min-height:0;color-scheme:light dark}
+.notion-embed .app{max-width:460px}
+.notion-embed .top{margin:0 2px 5px}
+.notion-embed .brandmark{display:none}
+.notion-embed .title{font-size:14px}
+.notion-embed .iconbtn{width:30px;height:30px;border-radius:9px;background:transparent;box-shadow:none}
+.notion-embed .page-tabs{margin:0 0 6px;padding-left:0;gap:4px}
+.notion-embed .page-tab{padding:6px 11px;font-size:11px}
+.notion-embed .card,.notion-embed .record-card,.notion-embed .weekly-chart-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 5px!important;margin:0!important}
+.notion-embed .card:first-of-type:after{display:none}
+.notion-embed .main-page .card:first-child{padding-top:3px!important}
+.notion-embed .progress-display{padding:0}
+.notion-embed .progress-ring{width:142px;height:142px;max-width:52vw;max-height:52vw;box-shadow:none}
+.notion-embed .ring-inner{background:transparent;border:0}
+.notion-embed .progress-ring .ring-percent{top:13px;font-size:10px}
+.notion-embed .progress-ring .bottles{top:38px}
+.notion-embed .progress-ring .bottle-unit{width:40px;flex-basis:40px}
+.notion-embed .amount-below{font-size:24px;margin-top:3px}
+.notion-embed .record-card .buttons{gap:5px}
+.notion-embed .add{padding:7px 2px;border-radius:9px;font-size:12px}
+.notion-embed .add small{font-size:8px}
+.notion-embed .customrow{margin-top:5px;gap:5px}
+.notion-embed .input,.notion-embed select{padding:7px 8px;font-size:11px}
+.notion-embed .primary,.notion-embed .secondary,.notion-embed .danger{padding:7px 9px;font-size:11px}
+.notion-embed .bottomrow{margin-top:3px}
+.notion-embed .linkbtn{font-size:10px;padding:2px}
+.notion-embed .chart{height:88px;gap:4px}
+.notion-embed .bararea{height:56px}
+.notion-embed .stat{background:transparent;border:1px solid var(--line);padding:7px 5px}
+.notion-embed .historylist{margin-top:6px!important}
+@media(prefers-color-scheme:light){.notion-embed .page-tab.active{background:transparent}}
+@media(max-width:360px){.notion-embed .progress-ring{width:132px;height:132px}.notion-embed .progress-ring .bottle-unit{width:37px;flex-basis:37px}}
+
 </style>
 </head>
 <body><main class="app">
 <header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">💧</div><div><div class="title">Hidratação diária</div></div></div><button class="iconbtn" id="settings" aria-label="Configurações" title="Configurações">⚙</button></header>
+<nav class="page-tabs" aria-label="Seções do rastreador">
+ <button class="page-tab active" id="tabMain" type="button">💧 Principal</button>
+ <button class="page-tab" id="tabHistory" type="button">▤ Histórico</button>
+</nav>
+<div id="mainPage" class="page-panel">
 <section class="card">
  <div class="eyebrow">Seu consumo de hoje</div>
  <div class="progress-display">
@@ -88,6 +134,8 @@ body.notion-embed{padding:8px 8px 10px;min-height:0}
  <div class="customrow"><input class="input" id="custom" type="number" min="1" max="5000" placeholder="Outra quantidade (ml)"><button class="primary" id="customAdd">Adicionar</button></div>
  <div class="bottomrow"><button class="linkbtn" id="undo">↶ Desfazer último</button><button class="linkbtn" id="reset">Zerar hoje</button></div>
 </section>
+</div>
+<div id="historyPage" class="page-panel hidden">
 <section class="card weekly-chart-card">
  <div class="sectionhead"><strong>Últimos 7 dias</strong><span>Consumo diário</span></div>
  <div class="chart" id="chart"></div><div class="week-legend"><span><i class="legend-dot"></i>Consumo registrado</span><span id="weekGoalLabel">Meta: 2.500 ml/dia</span></div>
@@ -98,6 +146,7 @@ body.notion-embed{padding:8px 8px 10px;min-height:0}
  <div class="bottomrow"><button class="linkbtn" id="historyToggle">Ver histórico completo ↓</button><span class="status" id="storageStatus">Salvo neste dispositivo</span></div>
  <div id="history" class="historylist hidden" style="margin-top:10px"></div>
 </section>
+</div>
 </main>
 <div class="modal" id="modal"><div class="sheet">
  <div class="sheethead"><h2>Configurações</h2><button class="iconbtn" id="close" aria-label="Fechar">×</button></div>
@@ -181,5 +230,8 @@ $('restoreBtn').onclick=async()=>{const code=$('restoreCode').value.trim().toLow
 $('theme').value=data.theme;$('theme').onchange=e=>{data.theme=e.target.value;document.documentElement.dataset.theme=data.theme==='auto'?'':data.theme;save()};if(data.theme!=='auto')document.documentElement.dataset.theme=data.theme;
 $('clearAll').onclick=()=>{if(confirm('Apagar os registros guardados neste aparelho? Os dados na nuvem continuarão disponíveis para recuperação.')){data.days={};save();render();$('modal').classList.remove('open')}};
 $('historyToggle').onclick=()=>{$('history').classList.toggle('hidden');$('historyToggle').textContent=$('history').classList.contains('hidden')?'Ver histórico completo ↓':'Ocultar histórico ↑'};
+function showPage(which){const history=which==='history';$('mainPage').classList.toggle('hidden',history);$('historyPage').classList.toggle('hidden',!history);$('tabMain').classList.toggle('active',!history);$('tabHistory').classList.toggle('active',history);}
+$('tabMain').onclick=()=>showPage('main');$('tabHistory').onclick=()=>showPage('history');
+showPage('main');
 render();initializeCloud();
 </script></body></html>
