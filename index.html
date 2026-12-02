@@ -23,6 +23,48 @@
 .water-group{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .amount-below{font-size:clamp(30px,8vw,38px);margin-top:13px;line-height:1.2}
 @media(max-width:360px){.progress-ring{width:214px;height:214px}.progress-ring .ring-percent{top:23px;font-size:12px}.progress-ring .bottles{top:59px}.progress-ring .bottle-unit{width:56px;flex-basis:56px}}
+
+/* Layout compacto automático quando aberto dentro de um Embed do Notion */
+body.notion-embed{padding:8px 8px 10px;min-height:0}
+.notion-embed .app{max-width:460px}
+.notion-embed .top{margin:0 2px 7px}
+.notion-embed .brandmark{width:31px;height:31px;border-radius:10px;font-size:17px}
+.notion-embed .iconbtn{width:34px;height:34px;border-radius:11px}
+.notion-embed .card{padding:11px 12px;border-radius:16px;margin-bottom:8px;box-shadow:0 7px 18px #0002}
+.notion-embed .eyebrow{font-size:9px}
+.notion-embed .progress-display{padding:2px 0 0}
+.notion-embed .goal-above{font-size:11px;margin-bottom:5px}
+.notion-embed .progress-ring{width:158px;height:158px;max-width:64vw;max-height:64vw}
+.notion-embed .progress-ring .ring-percent{top:15px;font-size:11px}
+.notion-embed .progress-ring .bottles{top:42px;gap:0;max-width:calc(100% - 18px)}
+.notion-embed .progress-ring .bottle-unit{width:45px;flex-basis:45px}
+.notion-embed .amount-below{font-size:27px;margin-top:5px}
+.notion-embed .record-card .buttons{gap:6px}
+.notion-embed .add{padding:8px 3px;border-radius:10px;font-size:13px}
+.notion-embed .add small{font-size:9px;margin-top:0}
+.notion-embed .customrow{margin-top:6px;gap:6px}
+.notion-embed .input,.notion-embed select{padding:8px 10px;font-size:12px}
+.notion-embed .primary,.notion-embed .secondary,.notion-embed .danger{padding:8px 10px;font-size:12px}
+.notion-embed .bottomrow{margin-top:5px}
+.notion-embed .linkbtn{font-size:11px;padding:3px}
+.notion-embed .weekly-chart-card .sectionhead{margin-bottom:3px}
+.notion-embed .sectionhead strong{font-size:12px}
+.notion-embed .sectionhead span{font-size:10px}
+.notion-embed .chart{height:76px;gap:4px;padding-top:0}
+.notion-embed .day{gap:3px}
+.notion-embed .bararea{height:49px}
+.notion-embed .day-value{font-size:8px}
+.notion-embed .day label{font-size:9px}
+.notion-embed .week-legend{margin-top:3px;font-size:9px}
+.notion-embed .card:has(.stats) .sectionhead{margin-bottom:6px}
+.notion-embed .stats{gap:5px}
+.notion-embed .stat{padding:7px 5px;border-radius:10px}
+.notion-embed .stat b{font-size:14px}
+.notion-embed .stat small{font-size:9px;line-height:1.2}
+.notion-embed #historyToggle,.notion-embed #storageStatus{display:none}
+.notion-embed .card:has(.stats) .bottomrow{display:none}
+@media(max-width:360px){.notion-embed .progress-ring{width:146px;height:146px}.notion-embed .progress-ring .bottle-unit{width:41px;flex-basis:41px}.notion-embed .stat small{font-size:8px}}
+
 </style>
 </head>
 <body><main class="app">
@@ -66,6 +108,7 @@
  <div class="setting"><div class="settinglabel">Dados</div><button class="danger" id="clearAll">Apagar todo o histórico</button><div class="hint">Apaga os dados locais deste aparelho. Os registros na nuvem não são apagados e podem voltar na próxima sincronização.</div></div>
 </div></div>
 <script>
+if(window.self!==window.top)document.body.classList.add('notion-embed');
 const $=id=>document.getElementById(id);
 const API_URL='https://yluqqkiaggzkliekdbpf.supabase.co/functions/v1/water-api';
 const PUBLIC_KEY='sb_publishable_NSsdVSdH7sXbMDacDANKrg_UWCl6G6G';
