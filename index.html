@@ -106,25 +106,52 @@ body.notion-embed{background:transparent!important;background-image:none!importa
 @media(prefers-color-scheme:light){.notion-embed .page-tab.active{background:transparent}}
 @media(max-width:360px){.notion-embed .progress-ring{width:132px;height:132px}.notion-embed .progress-ring .bottle-unit{width:37px;flex-basis:37px}}
 
+
+/* Ajustes finais: layout horizontal compacto para o Embed do Notion */
+.titleline{display:flex;align-items:center;gap:7px;min-width:0}
+.titleline .iconbtn{flex:0 0 30px;width:30px;height:30px;border:0;background:transparent;box-shadow:none;padding:0}
+.progress-layout{display:grid;grid-template-columns:minmax(76px,104px) minmax(0,1fr);gap:13px;align-items:center;margin:3px 0 2px}
+.visual-slot{min-height:112px;display:flex;align-items:center;justify-content:center;overflow:visible}
+.visual-slot .bottles{gap:3px;flex-wrap:nowrap;justify-content:center;max-width:100%;overflow:visible}
+.visual-slot .bottle-unit{width:36px;flex:0 1 36px;filter:none}
+.progress-info{min-width:0;text-align:left}
+.progress-info .goaltext{font-size:11px;margin:0 0 3px}
+.progress-info .amount{font-size:clamp(24px,6vw,31px);line-height:1.12;margin:0 0 2px}
+.progress-info .percent{text-align:left;font-size:11px;margin:0 0 7px}
+.progress-track-large{height:9px;border:0;background:var(--panel2);border-radius:20px;overflow:hidden}
+.progress-track-large .fill{height:100%;transition:width .34s cubic-bezier(.2,.8,.2,1)}
+.notion-embed .progress-layout{grid-template-columns:82px minmax(0,1fr);gap:11px;margin:0}
+.notion-embed .visual-slot{min-height:100px}
+.notion-embed .visual-slot .bottle-unit{width:32px;flex-basis:32px}
+.notion-embed .progress-info .goaltext{font-size:10px;margin-bottom:2px}
+.notion-embed .progress-info .amount{font-size:25px}
+.notion-embed .progress-info .percent{font-size:10px;margin-bottom:5px}
+.notion-embed .progress-track-large{height:8px}
+.notion-embed .history-actions{display:flex!important;visibility:visible!important;margin-top:8px!important}
+.notion-embed #historyToggle{display:inline-block!important;visibility:visible!important;font-size:11px;padding:5px 0}
+.notion-embed #storageStatus{display:none!important}
+.notion-embed .card:has(.stats) .bottomrow{display:flex!important}
+@media(max-width:340px){.notion-embed .progress-layout{grid-template-columns:72px minmax(0,1fr);gap:8px}.notion-embed .visual-slot .bottle-unit{width:29px;flex-basis:29px}}
+
 </style>
 </head>
 <body><main class="app">
-<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">💧</div><div><div class="title">Hidratação diária</div></div></div><button class="iconbtn" id="settings" aria-label="Configurações" title="Configurações">⚙</button></header>
+<header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">💧</div><div class="titleline"><div class="title">Hidratação diária</div><button class="iconbtn" id="settings" aria-label="Configurações" title="Configurações">⚙</button></div></div></header>
 <nav class="page-tabs" aria-label="Seções do rastreador">
- <button class="page-tab active" id="tabMain" type="button">💧 Principal</button>
+ <button class="page-tab active" id="tabMain" type="button">💧 Hoje</button>
  <button class="page-tab" id="tabHistory" type="button">▤ Histórico</button>
 </nav>
 <div id="mainPage" class="page-panel">
 <section class="card">
  <div class="eyebrow">Seu consumo de hoje</div>
- <div class="progress-display">
-  <div class="goaltext goal-above" id="goalcaption">Meta diária: 2.500 ml</div>
-  <div class="progress-ring" id="visualSlot">
-   <div class="ring-inner"></div>
-   <div class="bottles" id="bottles"></div>
-   <div class="ring-percent" id="percent">0% da meta</div>
+ <div class="progress-layout">
+  <div class="visual-slot"><div class="bottles" id="bottles"></div></div>
+  <div class="progress-info">
+   <div class="goaltext" id="goalcaption">Meta diária: 2.500 ml</div>
+   <div class="amount" id="amount">0 ml</div>
+   <div class="percent" id="percent">0% da meta</div>
+   <div class="progress-track-large"><div class="fill" id="progressFill"></div></div>
   </div>
-  <div class="amount amount-below" id="amount">0 ml</div>
  </div>
 </section>
 <section class="card record-card">
@@ -143,7 +170,7 @@ body.notion-embed{background:transparent!important;background-image:none!importa
 <section class="card">
  <div class="sectionhead"><strong>Resumo semanal</strong><span>Últimos 7 dias</span></div>
  <div class="stats"><div class="stat"><b id="avg">0 ml</b><small>Média diária</small></div><div class="stat"><b id="streak">0</b><small>Dias seguidos na meta</small></div><div class="stat"><b id="achieved">0/7</b><small>Metas atingidas</small></div></div>
- <div class="bottomrow"><button class="linkbtn" id="historyToggle">Ver histórico completo ↓</button><span class="status" id="storageStatus">Salvo neste dispositivo</span></div>
+ <div class="bottomrow history-actions"><button class="linkbtn" id="historyToggle">Ver histórico completo ↓</button><span class="status" id="storageStatus">Salvo neste dispositivo</span></div>
  <div id="history" class="historylist hidden" style="margin-top:10px"></div>
 </section>
 </div>
@@ -206,7 +233,7 @@ function add(v){if(!Number.isFinite(v)||v<=0||v>5000)return alert('Informe uma q
 function render(){
  const t=dayData(today()),pct=Math.round(t.total/data.goal*100);
  $('amount').textContent=fmt(t.total);$('percent').textContent=pct+'% da meta';$('goalcaption').textContent='Meta diária: '+fmt(data.goal);$('weekGoalLabel').textContent='Meta: '+fmt(data.goal)+'/dia';
- const visual=$('visualSlot');visual.style.setProperty('--progress-angle',`${Math.min(100,pct)*3.6}deg`);
+ $('progressFill').style.width=Math.min(100,pct)+'%';
  const bottles=$('bottles');const count=Math.max(1,Math.ceil(t.total/data.goal));const shown=Math.min(count,3);
  const svgBottle=(level,i)=>{const shift=(1-level/100)*132;const clip=`waterClip${i}`;return `<div class="bottle-unit"><svg class="bottle-svg" viewBox="0 0 140 250" role="img" aria-label="Garrafa com ${Math.round(level)}% de água"><defs><clipPath id="${clip}"><path d="M35 82 Q35 65 52 65 H88 Q105 65 105 82 V215 Q105 232 88 232 H52 Q35 232 35 215 Z"/></clipPath></defs><g fill="#34383c" stroke="#25292d" stroke-width="5" stroke-linejoin="round"><path d="M53 65 V42 H86 V65 Z"/><path d="M53 44 C40 44 39 29 49 22 H91 C111 22 126 37 126 53 C126 60 121 65 113 65 H102 C102 52 92 44 80 44 Z" fill="#555b60"/><path d="M32 66 Q32 57 43 57 H98 Q109 57 109 68 V83 H32 Z" fill="#4a5055"/><path d="M105 65 H116 C132 65 137 78 137 91 C137 105 128 116 114 116 H104" fill="none" stroke="#34383c" stroke-width="7"/><path d="M35 82 Q35 65 52 65 H88 Q105 65 105 82 V215 Q105 232 88 232 H52 Q35 232 35 215 Z" fill="#f8fcff" stroke="#34383c" stroke-width="5"/></g><g clip-path="url(#${clip})"><g class="water-group" style="transform:translateY(${shift}px)"><path d="M33 105 Q51 88 70 103 T108 101 V235 H33 Z" fill="#54b9e8"/><path d="M33 105 Q51 88 70 103 T108 101" fill="none" stroke="#e9fbff" stroke-width="4"/><path d="M48 110 V218" stroke="#b9edff" stroke-width="5" opacity=".7" stroke-linecap="round"/><circle cx="62" cy="132" r="5" fill="#eafaff" opacity=".9"/><circle cx="78" cy="151" r="3" fill="#eafaff" opacity=".9"/><circle cx="88" cy="192" r="4" fill="#eafaff" opacity=".9"/></g></g></svg></div>`};
  if(bottles.children.length!==shown){bottles.innerHTML=Array.from({length:shown},(_,i)=>svgBottle(0,i)).join('');}
