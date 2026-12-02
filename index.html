@@ -133,6 +133,9 @@ body.notion-embed{background:transparent!important;background-image:none!importa
 .notion-embed .card:has(.stats) .bottomrow{display:flex!important}
 @media(max-width:340px){.notion-embed .progress-layout{grid-template-columns:72px minmax(0,1fr);gap:8px}.notion-embed .visual-slot .bottle-unit{width:29px;flex-basis:29px}}
 
+
+#confirmModal{z-index:20}
+.confirm-sheet{max-width:440px}
 </style>
 </head>
 <body><main class="app">
@@ -183,6 +186,7 @@ body.notion-embed{background:transparent!important;background-image:none!importa
  <div class="setting"><div class="settinglabel">Aparência</div><select id="theme"><option value="auto">Automática (seguir dispositivo)</option><option value="dark">Escura</option><option value="light">Clara</option></select></div>
  <div class="setting"><div class="settinglabel">Dados</div><button class="danger" id="clearAll">Apagar todo o histórico</button><div class="hint">Apaga os dados locais deste aparelho. Os registros na nuvem não são apagados e podem voltar na próxima sincronização.</div></div>
 </div></div>
+<div class="modal" id="confirmModal" aria-hidden="true"><div class="sheet confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><div class="sheethead"><h2 id="confirmTitle">Confirmar ação</h2><button class="iconbtn" id="confirmClose" type="button" aria-label="Fechar">×</button></div><p id="confirmMessage" style="color:var(--muted);margin:0 0 18px"></p><div class="customrow" style="justify-content:flex-end"><button class="secondary" id="confirmCancel" type="button">Cancelar</button><button class="danger" id="confirmAccept" type="button">Confirmar</button></div></div></div>
 <script>
 if(window.self!==window.top)document.body.classList.add('notion-embed');
 const $=id=>document.getElementById(id);
@@ -249,13 +253,19 @@ function render(){
 document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>add(+b.dataset.add)));
 $('customAdd').onclick=()=>{add(+$('custom').value);$('custom').value=''};
 $('undo').onclick=()=>{let d=dayData(today());if(!d.entries.length)return;d.total=Math.max(0,d.total-d.entries.pop());data.days[today()]=d;save();render();syncDay(today())};
-$('reset').onclick=()=>{if(confirm('Zerar o consumo de hoje?')){data.days[today()]={total:0,entries:[]};save();render();syncDay(today())}};
+$('reset').onclick=()=>askConfirm('Zerar o consumo de hoje?','O registro de hoje será zerado e essa alteração será sincronizada com a nuvem.',()=>{data.days[today()]={total:0,entries:[]};save();render();syncDay(today())},'Zerar hoje');
 $('settings').onclick=()=>$('modal').classList.add('open');$('close').onclick=()=>$('modal').classList.remove('open');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};
 $('saveGoal').onclick=()=>{let v=+$('goalInput').value;if(v<250||v>10000)return alert('Escolha uma meta entre 250 e 10.000 ml.');data.goal=v;save();render();syncGoal()};
 $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(data.code);$('copyCode').textContent='Copiado!';setTimeout(()=>$('copyCode').textContent='Copiar',1300)}catch(e){alert('Código: '+data.code)}};
 $('restoreBtn').onclick=async()=>{const code=$('restoreCode').value.trim().toLowerCase();if(!validCode(code)){alert('Cole um código de recuperação válido.');return}const old=data.code;data.code=code;setSync('Recuperando dados…','Buscando seus registros na nuvem.');try{const restored=await api('restore');if(!restored||!Array.isArray(restored.records))throw new Error('Código não encontrado.');mergeRemote(restored.records);data.goal=Math.min(10000,Math.max(250,Number(restored.daily_goal_ml)||data.goal));save();render();$('restoreCode').value='';setSync('Sincronizado','Seus registros foram recuperados neste aparelho.');alert('Dados recuperados com sucesso!')}catch(e){data.code=old;alert('Não foi possível recuperar. Confira o código e tente novamente.');setSync('Não foi possível recuperar','Confira o código e a conexão com a internet.')}};
 $('theme').value=data.theme;$('theme').onchange=e=>{data.theme=e.target.value;document.documentElement.dataset.theme=data.theme==='auto'?'':data.theme;save()};if(data.theme!=='auto')document.documentElement.dataset.theme=data.theme;
-$('clearAll').onclick=()=>{if(confirm('Apagar os registros guardados neste aparelho? Os dados na nuvem continuarão disponíveis para recuperação.')){data.days={};save();render();$('modal').classList.remove('open')}};
+$('clearAll').onclick=()=>askConfirm('Apagar todo o histórico deste aparelho?','Isso remove os registros salvos neste dispositivo. Os dados na nuvem não serão apagados e poderão voltar quando a sincronização recuperar o perfil.',()=>{data.days={};save();render();$('modal').classList.remove('open')},'Apagar histórico');
+let confirmAction=null;
+function closeConfirm(){ $('confirmModal').classList.remove('open');$('confirmModal').setAttribute('aria-hidden','true');confirmAction=null; }
+function askConfirm(title,message,action,acceptLabel){$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;$('confirmAccept').textContent=acceptLabel||'Confirmar';confirmAction=action;$('confirmModal').classList.add('open');$('confirmModal').setAttribute('aria-hidden','false');}
+$('confirmClose').onclick=closeConfirm;$('confirmCancel').onclick=closeConfirm;
+$('confirmModal').onclick=e=>{if(e.target===$('confirmModal'))closeConfirm()};
+$('confirmAccept').onclick=()=>{const action=confirmAction;closeConfirm();if(action)action()};
 $('historyToggle').onclick=()=>{$('history').classList.toggle('hidden');$('historyToggle').textContent=$('history').classList.contains('hidden')?'Ver histórico completo ↓':'Ocultar histórico ↑'};
 function showPage(which){const history=which==='history';$('mainPage').classList.toggle('hidden',history);$('historyPage').classList.toggle('hidden',!history);$('tabMain').classList.toggle('active',!history);$('tabHistory').classList.toggle('active',history);}
 $('tabMain').onclick=()=>showPage('main');$('tabHistory').onclick=()=>showPage('history');
